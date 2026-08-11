@@ -1,0 +1,90 @@
+{%- comment -%}
+  ---------------------------------------------------------------------------
+  Custom Product Popup
+  ---------------------------------------------------------------------------
+  Single reusable dialog shared by every hotspot on the page. It is rendered
+  once and repopulated from the JSON payload belonging to whichever hotspot
+  was clicked, which keeps the DOM small no matter how many tiles exist.
+
+  Accepts:
+    bonus_product_handle - handle of the product to bundle automatically
+    bonus_option_one     - first option value that triggers the bundle
+    bonus_option_two     - second option value that triggers the bundle
+  ---------------------------------------------------------------------------
+{%- endcomment -%}
+
+{{ 'custom-popup.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Resolve the bundled product server-side and hand the first purchasable
+  variant id to the script. Looking it up here rather than hard-coding an id
+  means the section keeps working if the store is reimported.
+{%- endcomment -%}
+{%- assign bonus_product = all_products[bonus_product_handle] -%}
+{%- assign bonus_variant_id = blank -%}
+{%- for variant in bonus_product.variants -%}
+  {%- if variant.available -%}
+    {%- assign bonus_variant_id = variant.id -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<div
+  class="custom-popup"
+  id="CustomProductPopup"
+  data-custom-popup
+  data-bonus-product-id="{{ bonus_product.id }}"
+  data-bonus-variant-id="{{ bonus_variant_id }}"
+  data-bonus-title="{{ bonus_product.title | escape }}"
+  data-bonus-option-one="{{ bonus_option_one | escape }}"
+  data-bonus-option-two="{{ bonus_option_two | escape }}"
+  data-money-format="{{ shop.money_format | escape }}"
+  hidden
+>
+  <div class="custom-popup__overlay" data-popup-close></div>
+
+  <div
+    class="custom-popup__dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="CustomPopupTitle"
+  >
+    <button
+      type="button"
+      class="custom-popup__close"
+      data-popup-close
+      aria-label="Close"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M1 1l14 14M15 1L1 15" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </button>
+
+    <div class="custom-popup__media">
+      <img data-popup-image src="" alt="" width="600" height="600">
+    </div>
+
+    <div class="custom-popup__info">
+      <h3 class="custom-popup__title" id="CustomPopupTitle" data-popup-title></h3>
+      <p class="custom-popup__price" data-popup-price></p>
+      <div class="custom-popup__description" data-popup-description></div>
+
+      {%- comment -%} Option groups are generated at runtime per product. {%- endcomment -%}
+      <div class="custom-popup__options" data-popup-options></div>
+
+      <button type="button" class="custom-popup__add" data-popup-add>
+        <span data-popup-add-label>Add to cart</span>
+      </button>
+
+      {%- comment -%}
+        role="status" so screen readers announce the result of the add without
+        the focus being moved away from the button.
+      {%- endcomment -%}
+      <p class="custom-popup__message" data-popup-message role="status"></p>
+
+      <a class="custom-popup__link" data-popup-link href="#">View full details</a>
+    </div>
+  </div>
+</div>
+
+<script src="{{ 'custom-popup.js' | asset_url }}" defer></script>

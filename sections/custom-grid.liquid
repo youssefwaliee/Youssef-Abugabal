@@ -1,0 +1,281 @@
+{%- comment -%}
+  ---------------------------------------------------------------------------
+  Custom Grid
+  ---------------------------------------------------------------------------
+  Shoppable image grid. Each block holds one lifestyle image plus a linked
+  product, and renders a hotspot marker at coordinates the merchant sets per
+  block - the marker sits over a different part of every photo in the design,
+  so a fixed position would not reproduce it.
+
+  Clicking a hotspot opens the popup rendered by 'custom-product-popup'.
+  The product payload for each block is embedded as JSON next to its marker so
+  the popup needs no network request to display variants, price or copy.
+  ---------------------------------------------------------------------------
+{%- endcomment -%}
+
+{{ 'custom-grid.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="custom-grid"
+  style="
+    --cg-columns: {{ section.settings.columns }};
+    --cg-gap: {{ section.settings.gap }}px;
+    --cg-heading-size: {{ section.settings.heading_size }}px;
+    --cg-heading-color: {{ section.settings.heading_color }};
+    --cg-hotspot-bg: {{ section.settings.hotspot_bg }};
+    --cg-hotspot-color: {{ section.settings.hotspot_color }};
+    --cg-hotspot-size: {{ section.settings.hotspot_size }}px;
+  "
+  {{ section.shopify_attributes }}
+>
+  <div class="custom-grid__wrapper">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="custom-grid__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    <div class="custom-grid__items">
+      {%- for block in section.blocks -%}
+        {%- assign block_product = block.settings.product -%}
+        {%- comment -%}
+          Fall back to the product's own featured image when the merchant has
+          not uploaded a dedicated lifestyle shot for the block.
+        {%- endcomment -%}
+        {%- assign block_image = block.settings.image | default: block_product.featured_image -%}
+
+        <div class="custom-grid__item" {{ block.shopify_attributes }}>
+          {%- if block_image != blank -%}
+            <img
+              class="custom-grid__image"
+              src="{{ block_image | image_url: width: 800 }}"
+              srcset="
+                {{ block_image | image_url: width: 400 }} 400w,
+                {{ block_image | image_url: width: 600 }} 600w,
+                {{ block_image | image_url: width: 800 }} 800w,
+                {{ block_image | image_url: width: 1200 }} 1200w
+              "
+              sizes="(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw"
+              width="{{ block_image.width }}"
+              height="{{ block_image.height }}"
+              alt="{{ block_image.alt | default: block_product.title | escape }}"
+              loading="lazy"
+            >
+          {%- else -%}
+            <div class="custom-grid__placeholder">
+              {{ 'image' | placeholder_svg_tag: 'custom-grid__placeholder-svg' }}
+            </div>
+          {%- endif -%}
+
+          {%- if block_product != blank -%}
+            {%- comment -%}
+              Hotspot position is stored as a percentage of the tile so it
+              stays correct at every breakpoint.
+            {%- endcomment -%}
+            <button
+              type="button"
+              class="custom-grid__hotspot"
+              style="left: {{ block.settings.hotspot_x }}%; top: {{ block.settings.hotspot_y }}%;"
+              data-hotspot
+              data-product-target="CustomProductData-{{ block.id }}"
+              aria-haspopup="dialog"
+              aria-label="View details for {{ block_product.title | escape }}"
+            >
+              <span class="custom-grid__hotspot-mark" aria-hidden="true"></span>
+            </button>
+
+            {%- comment -%}
+              Product payload. Rendering it inline keeps the popup instant and
+              avoids an extra request per click.
+            {%- endcomment -%}
+            <script type="application/json" id="CustomProductData-{{ block.id }}">
+              {
+                "id": {{ block_product.id | json }},
+                "title": {{ block_product.title | json }},
+                "url": {{ block_product.url | json }},
+                "description": {{ block_product.description | strip_html | truncatewords: 45 | json }},
+                "featured_image": {{ block_product.featured_image | image_url: width: 800 | json }},
+                "options": {{ block_product.options | json }},
+                "variants": [
+                  {%- for variant in block_product.variants -%}
+                    {
+                      "id": {{ variant.id | json }},
+                      "title": {{ variant.title | json }},
+                      "available": {{ variant.available | json }},
+                      "price": {{ variant.price | json }},
+                      "options": {{ variant.options | json }},
+                      "image": {%- if variant.image -%}{{ variant.image | image_url: width: 800 | json }}{%- else -%}null{%- endif -%}
+                    }{%- unless forloop.last -%},{%- endunless -%}
+                  {%- endfor -%}
+                ]
+              }
+            </script>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- comment -%}
+  The popup markup lives outside the grid tiles so it can be positioned
+  against the viewport rather than an overflow-hidden parent.
+{%- endcomment -%}
+{%- render 'custom-product-popup',
+  bonus_product_handle: section.settings.bonus_product_handle,
+  bonus_option_one: section.settings.bonus_option_one,
+  bonus_option_two: section.settings.bonus_option_two
+-%}
+
+{% schema %}
+{
+  "name": "Custom grid",
+  "tag": "section",
+  "class": "custom-grid-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tisso vison in the wild"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading colour",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between tiles",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Hotspot marker"
+    },
+    {
+      "type": "range",
+      "id": "hotspot_size",
+      "label": "Marker size",
+      "min": 20,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "color",
+      "id": "hotspot_bg",
+      "label": "Marker background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hotspot_color",
+      "label": "Marker icon",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Bundled item"
+    },
+    {
+      "type": "paragraph",
+      "content": "When a shopper adds a variant matching both option values below, the bundled product is added to the cart at the same time."
+    },
+    {
+      "type": "text",
+      "id": "bonus_product_handle",
+      "label": "Bundled product handle",
+      "default": "soft-winter-jacket"
+    },
+    {
+      "type": "text",
+      "id": "bonus_option_one",
+      "label": "First trigger value",
+      "default": "Black"
+    },
+    {
+      "type": "text",
+      "id": "bonus_option_two",
+      "label": "Second trigger value",
+      "default": "Medium"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "range",
+          "id": "hotspot_x",
+          "label": "Marker position from left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "hotspot_y",
+          "label": "Marker position from top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom grid",
+      "blocks": [
+        { "type": "tile" },
+        { "type": "tile" },
+        { "type": "tile" },
+        { "type": "tile" },
+        { "type": "tile" },
+        { "type": "tile" }
+      ]
+    }
+  ]
+}
+{% endschema %}

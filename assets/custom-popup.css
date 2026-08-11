@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Custom Product Popup
+   ========================================================================== */
+
+.custom-popup,
+.custom-popup *,
+.custom-popup *::before,
+.custom-popup *::after {
+  box-sizing: border-box;
+}
+
+.custom-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.custom-popup[hidden] { display: none; }
+
+.custom-popup__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.custom-popup__dialog {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: min(880px, 100%);
+  max-height: 90vh;
+  background: #fff;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.985);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+}
+
+/* Applied by the script one frame after the dialog is unhidden, so the
+   transition has a starting state to animate from. */
+.custom-popup.is-open .custom-popup__overlay { opacity: 1; }
+
+.custom-popup.is-open .custom-popup__dialog {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.custom-popup__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.18);
+}
+
+.custom-popup__close:focus-visible,
+.custom-popup__add:focus-visible,
+.custom-popup__option-value:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.custom-popup__media {
+  background: #f4f4f4;
+}
+
+.custom-popup__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.custom-popup__info {
+  padding: 40px 36px;
+  overflow-y: auto;
+}
+
+.custom-popup__title {
+  margin: 0 0 10px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.custom-popup__price {
+  margin: 0 0 18px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.custom-popup__description {
+  margin: 0 0 26px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #444;
+}
+
+/* --------------------------------------------------------------------------
+   Variant options
+   -------------------------------------------------------------------------- */
+
+.custom-popup__option {
+  margin-bottom: 20px;
+}
+
+.custom-popup__option-name {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.custom-popup__option-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.custom-popup__option-value {
+  min-width: 46px;
+  padding: 10px 16px;
+  border: 1px solid #d4d4d4;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.custom-popup__option-value:hover { border-color: #000; }
+
+.custom-popup__option-value[aria-pressed="true"] {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+/* Combinations that do not resolve to a purchasable variant stay clickable
+   for discoverability but are visually struck through. */
+.custom-popup__option-value.is-unavailable {
+  color: #b0b0b0;
+  border-color: #ececec;
+  text-decoration: line-through;
+}
+
+/* --------------------------------------------------------------------------
+   Add to cart
+   -------------------------------------------------------------------------- */
+
+.custom-popup__add {
+  width: 100%;
+  padding: 17px 24px;
+  border: 0;
+  background: #000;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.custom-popup__add:hover:not(:disabled) { background: #333; }
+
+.custom-popup__add:disabled {
+  background: #cfcfcf;
+  cursor: not-allowed;
+}
+
+.custom-popup__message {
+  margin: 14px 0 0;
+  min-height: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1c7a3e;
+}
+
+.custom-popup__message.is-error { color: #b3261e; }
+
+.custom-popup__link {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 13px;
+  color: #000;
+  text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media screen and (max-width: 749px) {
+  .custom-popup { padding: 0; align-items: flex-end; }
+
+  .custom-popup__dialog {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 92vh;
+    width: 100%;
+  }
+
+  .custom-popup__media { max-height: 240px; }
+  .custom-popup__info  { padding: 26px 20px 32px; }
+  .custom-popup__title { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-popup__overlay,
+  .custom-popup__dialog {
+    transition: none;
+  }
+}
