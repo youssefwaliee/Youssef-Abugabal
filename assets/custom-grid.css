@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Custom Grid
+   ========================================================================== */
+
+.custom-grid,
+.custom-grid *,
+.custom-grid *::before,
+.custom-grid *::after {
+  box-sizing: border-box;
+}
+
+.custom-grid {
+  padding: 56px 0 72px;
+}
+
+.custom-grid__wrapper {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.custom-grid__heading {
+  margin: 0 0 28px;
+  font-family: "Times New Roman", Georgia, "Iowan Old Style", serif;
+  font-size: var(--cg-heading-size, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  color: var(--cg-heading-color, #111);
+}
+
+.custom-grid__items {
+  display: grid;
+  grid-template-columns: repeat(var(--cg-columns, 3), minmax(0, 1fr));
+  gap: var(--cg-gap, 16px);
+}
+
+.custom-grid__item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.custom-grid__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.custom-grid__placeholder,
+.custom-grid__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Hotspot marker
+   Positioned by inline left/top percentages set per block, then pulled back
+   by half its own size so the coordinate refers to the marker's centre.
+   -------------------------------------------------------------------------- */
+
+.custom-grid__hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: var(--cg-hotspot-size, 30px);
+  height: var(--cg-hotspot-size, 30px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cg-hotspot-bg, #fff);
+  color: var(--cg-hotspot-color, #000);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.custom-grid__hotspot:hover,
+.custom-grid__hotspot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+.custom-grid__hotspot:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+/* The plus sign is drawn with two pseudo-element bars rather than a glyph so
+   its weight and length stay consistent at any marker size. */
+.custom-grid__hotspot-mark {
+  position: relative;
+  display: block;
+  width: 46%;
+  height: 46%;
+}
+
+.custom-grid__hotspot-mark::before,
+.custom-grid__hotspot-mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: currentColor;
+}
+
+.custom-grid__hotspot-mark::before {
+  width: 100%;
+  height: 1.4px;
+  transform: translate(-50%, -50%);
+}
+
+.custom-grid__hotspot-mark::after {
+  width: 1.4px;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media screen and (max-width: 989px) {
+  .custom-grid__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media screen and (max-width: 749px) {
+  .custom-grid          { padding: 36px 0 48px; }
+  .custom-grid__wrapper { padding: 0 16px; }
+  .custom-grid__items   { grid-template-columns: minmax(0, 1fr); }
+  .custom-grid__heading { margin-bottom: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-grid__hotspot { transition: none; }
+}

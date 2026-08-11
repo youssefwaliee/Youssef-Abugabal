@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "banner": {
+      "type": "custom-banner",
+      "settings": {}
+    },
+    "grid": {
+      "type": "custom-grid",
+      "blocks": {
+        "tile-1": { "type": "tile", "settings": { "hotspot_x": 62, "hotspot_y": 58 } },
+        "tile-2": { "type": "tile", "settings": { "hotspot_x": 85, "hotspot_y": 54 } },
+        "tile-3": { "type": "tile", "settings": { "hotspot_x": 63, "hotspot_y": 21 } },
+        "tile-4": { "type": "tile", "settings": { "hotspot_x": 73, "hotspot_y": 47 } },
+        "tile-5": { "type": "tile", "settings": { "hotspot_x": 52, "hotspot_y": 55 } },
+        "tile-6": { "type": "tile", "settings": { "hotspot_x": 77, "hotspot_y": 57 } }
+      },
+      "block_order": ["tile-1", "tile-2", "tile-3", "tile-4", "tile-5", "tile-6"],
+      "settings": {}
+    }
+  },
+  "order": ["banner", "grid"]
+}

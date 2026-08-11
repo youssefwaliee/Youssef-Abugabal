@@ -1,0 +1,284 @@
+{%- comment -%}
+  ---------------------------------------------------------------------------
+  Custom Banner
+  ---------------------------------------------------------------------------
+  Gift-guide hero built from scratch for this project. No Dawn sections,
+  snippets or stylesheets are used anywhere in this file.
+
+  Structure:
+    1. Top bar    - brand mark, message, accent call-to-action
+    2. Hero       - full-bleed background artwork + left-aligned content block
+    3. Strip      - single line of supporting copy under the hero
+
+  Every piece of copy is exposed as a theme setting so a merchant can edit
+  the section from the theme editor without touching code.
+  ---------------------------------------------------------------------------
+{%- endcomment -%}
+
+{{ 'custom-banner.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Colour, spacing and type-scale settings are passed down as CSS custom
+  properties. This keeps the stylesheet static and cacheable while still
+  letting each setting drive the rendered result.
+{%- endcomment -%}
+<section
+  class="custom-banner"
+  style="
+    --cb-topbar-bg: {{ section.settings.topbar_bg }};
+    --cb-topbar-color: {{ section.settings.topbar_color }};
+    --cb-accent-bg: {{ section.settings.accent_button_bg }};
+    --cb-accent-color: {{ section.settings.accent_button_color }};
+    --cb-hero-bg: {{ section.settings.hero_bg }};
+    --cb-heading-color: {{ section.settings.heading_color }};
+    --cb-body-color: {{ section.settings.body_color }};
+    --cb-cta-bg: {{ section.settings.cta_bg }};
+    --cb-cta-color: {{ section.settings.cta_color }};
+    --cb-heading-size: {{ section.settings.heading_size }}px;
+    --cb-hero-height: {{ section.settings.hero_height }}px;
+  "
+  {{ section.shopify_attributes }}
+>
+
+  {%- comment -%} 1. Top bar {%- endcomment -%}
+  {%- if section.settings.show_topbar -%}
+    <div class="custom-banner__topbar">
+      <a class="custom-banner__logo" href="{{ routes.root_url }}">
+        {{- section.settings.logo_text -}}
+      </a>
+
+      {%- if section.settings.topbar_text != blank -%}
+        <p class="custom-banner__topbar-text">{{ section.settings.topbar_text }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.topbar_button_label != blank -%}
+        <a
+          class="custom-banner__topbar-button"
+          href="{{ section.settings.topbar_button_link | default: '#' }}"
+        >
+          <span>{{ section.settings.topbar_button_label }}</span>
+          {%- render 'custom-arrow-icon' -%}
+        </a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} 2. Hero {%- endcomment -%}
+  <div class="custom-banner__hero">
+    {%- if section.settings.background_image != blank -%}
+      {%- comment -%}
+        Responsive artwork. Widths are capped at 3000px because the source
+        illustration is line art and does not benefit from anything larger.
+      {%- endcomment -%}
+      <img
+        class="custom-banner__artwork"
+        src="{{ section.settings.background_image | image_url: width: 1600 }}"
+        srcset="
+          {{ section.settings.background_image | image_url: width: 750 }} 750w,
+          {{ section.settings.background_image | image_url: width: 1100 }} 1100w,
+          {{ section.settings.background_image | image_url: width: 1600 }} 1600w,
+          {{ section.settings.background_image | image_url: width: 2200 }} 2200w,
+          {{ section.settings.background_image | image_url: width: 3000 }} 3000w
+        "
+        sizes="100vw"
+        width="{{ section.settings.background_image.width }}"
+        height="{{ section.settings.background_image.height }}"
+        alt="{{ section.settings.background_image.alt | escape }}"
+        loading="eager"
+        fetchpriority="high"
+      >
+    {%- endif -%}
+
+    <div class="custom-banner__inner">
+      <div class="custom-banner__content">
+        {%- if section.settings.heading != blank -%}
+          <h1 class="custom-banner__heading">{{ section.settings.heading }}</h1>
+        {%- endif -%}
+
+        {%- if section.settings.body != blank -%}
+          <div class="custom-banner__body">{{ section.settings.body }}</div>
+        {%- endif -%}
+
+        {%- if section.settings.cta_label != blank -%}
+          <a
+            class="custom-banner__cta"
+            href="{{ section.settings.cta_link | default: '#' }}"
+          >
+            <span class="custom-banner__cta-label">{{ section.settings.cta_label }}</span>
+            {%- render 'custom-arrow-icon' -%}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} 3. Strip {%- endcomment -%}
+  {%- if section.settings.strip_text != blank -%}
+    <p class="custom-banner__strip">{{ section.settings.strip_text }}</p>
+  {%- endif -%}
+
+</section>
+
+{% schema %}
+{
+  "name": "Custom banner",
+  "tag": "section",
+  "class": "custom-banner-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Top bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_topbar",
+      "label": "Show top bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Brand name",
+      "default": "TISSO VISON"
+    },
+    {
+      "type": "text",
+      "id": "topbar_text",
+      "label": "Message",
+      "default": "Find the ideal gift for your loved ones."
+    },
+    {
+      "type": "text",
+      "id": "topbar_button_label",
+      "label": "Button label",
+      "default": "Choose gift"
+    },
+    {
+      "type": "url",
+      "id": "topbar_button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "topbar_bg",
+      "label": "Top bar background",
+      "default": "#f2f2f2"
+    },
+    {
+      "type": "color",
+      "id": "topbar_color",
+      "label": "Top bar text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "accent_button_bg",
+      "label": "Button background",
+      "default": "#ffd200"
+    },
+    {
+      "type": "color",
+      "id": "accent_button_color",
+      "label": "Button text",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background artwork"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Gift Guide"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body copy",
+      "default": "<p>Discover Joy: Your Ultimate Holiday Gift Destination. Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season.</p>"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 32,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "hero_height",
+      "label": "Hero height",
+      "min": 400,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 640
+    },
+    {
+      "type": "color",
+      "id": "hero_bg",
+      "label": "Hero background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading colour",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body colour",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg",
+      "label": "Button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "cta_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Bottom strip"
+    },
+    {
+      "type": "text",
+      "id": "strip_text",
+      "label": "Strip text",
+      "default": "Sustainable, ethically made clothes in sizes XXS to 4XL"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom banner"
+    }
+  ]
+}
+{% endschema %}
